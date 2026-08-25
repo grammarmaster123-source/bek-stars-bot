@@ -1,4 +1,22 @@
-from fastapi import FastAPI
+# Telegram Premium narxlari (so'mda)
+PREMIUM_PRICES = {
+    "1_month": 45000,
+    "3_months": 176000,
+    "6_months": 228000,
+    "12_months": 387000
+}
+
+# Telegram Stars narxlari (so'mda)
+STARS_PRICES = {
+    100: 26500,
+    150: 40000,
+    250: 63000,
+    350: 87000,
+    500: 121000,
+    750: 180000,
+    1000: 236500,
+    1500: 352000
+}from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
 app = FastAPI()
@@ -63,3 +81,28 @@ async def home():
     </body>
     </html>
     """
+import os
+import requests
+
+# Paystars API orqali avtomatik buyurtma yuborish funksiyasi
+def send_to_paystars(telegram_id, service_type, package_name):
+    api_key = os.getenv("API_KEY") # Render'ga kiritgan API kalitingizni o'zi oladi
+    url = "https://paystars.uz/api/v1/order" # Paystars API manzili (agar o'zgacha bo'lsa to'g'rilaymiz)
+    
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+    
+    data = {
+        "telegram_id": telegram_id,
+        "type": service_type,       # "premium" yoki "stars"
+        "package": package_name     # masalan: "1_month" yoki 100
+    }
+    
+    try:
+        response = requests.post(url, json=data, headers=headers)
+        return response.json()
+    except Exception as e:
+        print(f"Xatolik yuz berdi: {e}")
+        return {"status": "error", "message": str(e)}
